@@ -1,0 +1,125 @@
+1
+00:00:00,300 --> 00:00:03,650
+Some radio measurements are noisier than others.
+
+2
+00:00:03,990 --> 00:00:05,900
+How much should each one count?
+
+3
+00:00:06,530 --> 00:00:10,120
+Let’s follow 30 rows of data
+from one pair of antennas.
+
+4
+00:00:10,890 --> 00:00:15,220
+On the left, CASA copies the whole window
+into temporary arrays.
+
+5
+00:00:15,560 --> 00:00:18,620
+On the right, Rust reads the rows directly.
+
+6
+00:00:19,430 --> 00:00:21,960
+Both measure how widely the points scatter.
+
+7
+00:00:22,380 --> 00:00:25,780
+[Two clicks] In this example,
+the variance is a quarter.
+
+8
+00:00:26,270 --> 00:00:29,020
+One second of exposure divided by a quarter
+
+9
+00:00:29,050 --> 00:00:31,300
+gives the first row a weight of four.
+
+10
+00:00:31,490 --> 00:00:34,690
+Now watch row two, with twice the exposure.
+
+11
+00:00:34,950 --> 00:00:38,710
+Rust keeps that quarter, so the answer is eight.
+
+12
+00:00:38,960 --> 00:00:42,250
+Look left. CASA is copying all 30 rows again,
+
+13
+00:00:42,410 --> 00:00:45,730
+to calculate exactly the same variance.
+
+14
+00:00:46,080 --> 00:00:48,150
+One square for every row examined.
+
+15
+00:00:48,190 --> 00:00:50,240
+[Clicks on the left] One click for each variance.
+
+16
+00:00:50,650 --> 00:00:55,490
+On the right, a single pass supplies
+the variance for all 30 weights.
+
+17
+00:00:55,580 --> 00:00:58,700
+On the left, 30 passes over 30 rows.
+
+18
+00:00:59,110 --> 00:01:00,610
+900 visits.
+
+19
+00:01:00,820 --> 00:01:02,660
+Rust also reads in batches
+
+20
+00:01:02,680 --> 00:01:05,610
+and processes independent groups in parallel.
+
+21
+00:01:06,120 --> 00:01:09,750
+Both programs are calculating weights
+for the same data.
+
+22
+00:01:10,080 --> 00:01:12,170
+Watch the clock on the right.
+
+23
+00:01:13,140 --> 00:01:15,710
+[Right chime] 7.14 seconds.
+
+24
+00:01:15,790 --> 00:01:17,570
+The Rust version has finished.
+
+25
+00:01:17,870 --> 00:01:21,290
+Now watch CASA finish at 50 times normal speed.
+
+26
+00:01:21,650 --> 00:01:26,510
+[Rapid ticks] Each dot marks another 7.14 seconds.
+
+27
+00:01:26,620 --> 00:01:30,130
+That’s how long the whole job took on the right.
+
+28
+00:01:31,480 --> 00:01:34,910
+[Left chime] Eleven minutes and nearly 16 seconds.
+
+29
+00:01:35,020 --> 00:01:36,800
+The weights matched exactly.
+
+30
+00:01:36,990 --> 00:01:41,530
+On these data, the Rust version ran
+nearly 95 times faster.

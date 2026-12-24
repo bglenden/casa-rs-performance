@@ -1,0 +1,537 @@
+1
+00:00:00,680 --> 00:00:04,940
+How long does it take to turn radio
+measurements into a picture of this galaxy?
+
+2
+00:00:05,940 --> 00:00:08,720
+The same imaging request, on different
+machines.
+
+3
+00:00:08,780 --> 00:00:10,920
+Watch at 40 times normal speed.
+
+4
+00:00:11,430 --> 00:00:13,960
+[Right bell] Three minutes and 37 seconds.
+
+5
+00:00:14,040 --> 00:00:15,630
+The Rust code has finished.
+
+6
+00:00:15,810 --> 00:00:19,520
+CASA is still preparing a column to hold the
+model.
+
+7
+00:00:20,560 --> 00:00:24,430
+Each pair of antennas measures a ripple of
+brightness across the sky.
+
+8
+00:00:25,170 --> 00:00:27,500
+CASA reads those measurements in buffers.
+
+9
+00:00:27,530 --> 00:00:30,030
+The Rust code decodes blocks in parallel.
+
+10
+00:00:30,580 --> 00:00:33,980
+Both give less weight to densely sampled
+parts of the grid.
+
+11
+00:00:35,860 --> 00:00:39,080
+Rust measures the range in depth at the same
+time.
+
+12
+00:00:40,720 --> 00:00:43,790
+How would these antennas see a single bright
+point?
+
+13
+00:00:45,030 --> 00:00:48,710
+CASA makes one pass to calculate that point
+spread function.
+
+14
+00:00:49,120 --> 00:00:51,630
+A second pass makes the first image.
+
+15
+00:00:52,510 --> 00:00:56,880
+Rust packs 76 million samples and uses them
+for both jobs.
+
+16
+00:00:57,130 --> 00:00:59,660
+Now, let’s follow just one sample.
+
+17
+00:01:00,130 --> 00:01:04,180
+On a flat grid, the curved sky introduces
+phase errors.
+
+18
+00:01:04,370 --> 00:01:07,330
+CASA corrects for depth, called w,
+
+19
+00:01:07,390 --> 00:01:09,910
+by spreading each sample across the grid.
+
+20
+00:01:10,070 --> 00:01:14,860
+[Clicks] At this depth, one sample touches
+nearly 12,000 cells.
+
+21
+00:01:14,960 --> 00:01:19,830
+Rust touches just 64 cells on each of six
+nearby layers.
+
+22
+00:01:20,260 --> 00:01:21,800
+Why six layers?
+
+23
+00:01:22,000 --> 00:01:26,550
+In 2014, WSClean used a method called
+W-stacking.
+
+24
+00:01:26,900 --> 00:01:29,980
+Each measurement went to the nearest layer.
+
+25
+00:01:30,480 --> 00:01:35,040
+Weighting several layers gives a better
+estimate between them.
+
+26
+00:01:35,390 --> 00:01:37,400
+That’s called W-gridding.
+
+27
+00:01:37,650 --> 00:01:40,320
+Modern WSClean uses it too.
+
+28
+00:01:40,700 --> 00:01:43,230
+So what did the Rust team change?
+
+29
+00:01:43,540 --> 00:01:48,370
+Here, CASA grids the data and runs the
+Fourier transforms on the CPU.
+
+30
+00:01:48,590 --> 00:01:53,470
+The Rust code sends both jobs to the GPU
+through Apple’s Metal.
+
+31
+00:01:53,970 --> 00:01:55,350
+Watch one tile.
+
+32
+00:01:55,450 --> 00:01:59,380
+64 threads update 64 cells in parallel.
+
+33
+00:01:59,510 --> 00:02:03,670
+Each keeps a running total, then writes it to
+the grid.
+
+34
+00:02:04,130 --> 00:02:07,990
+Smaller footprints come at a price. More
+Fourier transforms.
+
+35
+00:02:08,100 --> 00:02:10,570
+CASA transforms one grid per term.
+
+36
+00:02:10,810 --> 00:02:13,640
+Rust groups samples by layer and by tile.
+
+37
+00:02:13,800 --> 00:02:16,430
+The graphics processor transforms each layer,
+
+38
+00:02:16,480 --> 00:02:19,150
+corrects its phase, and adds it to the image.
+
+39
+00:02:19,290 --> 00:02:23,360
+All 34 layers can use the same space, in
+turn.
+
+40
+00:02:24,320 --> 00:02:25,960
+How much does that help?
+
+41
+00:02:26,320 --> 00:02:29,670
+We timed one synthetic layer on the same
+machine.
+
+42
+00:02:29,940 --> 00:02:32,060
+With four CPU threads, FFTW
+
+43
+00:02:32,070 --> 00:02:35,640
+took 84 milliseconds for the transform alone.
+
+44
+00:02:35,910 --> 00:02:39,560
+Add cropping and phase correction, and it’s
+92.
+
+45
+00:02:39,910 --> 00:02:43,080
+The Metal code folds both into the transform,
+
+46
+00:02:43,100 --> 00:02:45,420
+finishing in 44 milliseconds.
+
+47
+00:02:45,950 --> 00:02:49,460
+The results agree to within four parts per
+million.
+
+48
+00:02:49,940 --> 00:02:53,580
+That’s about twice as fast for this one step.
+
+49
+00:02:54,150 --> 00:02:56,090
+See those rings around the source?
+
+50
+00:02:56,240 --> 00:02:58,610
+They belong to the telescope’s response.
+
+51
+00:02:58,760 --> 00:03:03,700
+In a minor cycle, both programs search for
+emission at three different sizes.
+
+52
+00:03:03,810 --> 00:03:08,290
+They fit its brightness and how that
+brightness changes with frequency.
+
+53
+00:03:08,590 --> 00:03:10,270
+Add a little to the model.
+
+54
+00:03:10,360 --> 00:03:13,370
+Subtract its response and search again.
+
+55
+00:03:14,120 --> 00:03:16,130
+Only a small patch has changed.
+
+56
+00:03:17,010 --> 00:03:18,370
+Where’s the next peak?
+
+57
+00:03:19,530 --> 00:03:23,360
+CASA searches the entire field again, on
+every scale.
+
+58
+00:03:23,850 --> 00:03:26,440
+Rust saves each tile’s best candidate,
+
+59
+00:03:26,450 --> 00:03:29,020
+and updates all the tiles that touch the
+patch.
+
+60
+00:03:29,280 --> 00:03:33,590
+The best of the column winners is the peak
+for the whole image.
+
+61
+00:03:34,100 --> 00:03:37,980
+Across the two runs, minor cycles took nearly
+59 minutes in CASA,
+
+62
+00:03:37,990 --> 00:03:39,860
+and 51 seconds in Rust.
+
+63
+00:03:39,920 --> 00:03:42,000
+To isolate one set of changes,
+
+64
+00:03:42,110 --> 00:03:44,580
+compare two earlier versions of Rust.
+
+65
+00:03:44,760 --> 00:03:47,290
+Smaller tiles, single precision scoring
+
+66
+00:03:47,300 --> 00:03:49,550
+and combining three steps in one pass
+
+67
+00:03:49,560 --> 00:03:51,520
+nearly halved the cleaning time.
+
+68
+00:03:52,200 --> 00:03:55,450
+A major cycle brings us back to the measured
+data.
+
+69
+00:03:56,310 --> 00:03:59,310
+What would they have measured if our model
+were right?
+
+70
+00:04:00,790 --> 00:04:03,550
+CASA subtracts the predictions in a buffer,
+
+71
+00:04:03,620 --> 00:04:05,450
+then grids the differences.
+
+72
+00:04:05,720 --> 00:04:07,710
+Rust subtracts while gridding.
+
+73
+00:04:07,770 --> 00:04:11,810
+On the last pass, it also streams the
+predictions back to disk.
+
+74
+00:04:12,080 --> 00:04:15,330
+Listen to the rhythm of the Rust run, 12
+times faster.
+
+75
+00:04:16,540 --> 00:04:18,990
+A click takes us back to the measurements.
+
+76
+00:04:19,070 --> 00:04:21,190
+A bell returns us to the image.
+
+77
+00:04:21,260 --> 00:04:24,020
+The first minor cycle took just 23 steps.
+
+78
+00:04:24,100 --> 00:04:25,870
+The last took 10,000.
+
+79
+00:04:26,130 --> 00:04:30,490
+The long final pass also saves the model for
+the next round of calibration.
+
+80
+00:04:32,130 --> 00:04:36,800
+To restore the image, both programs smooth
+the model with a clean beam.
+
+81
+00:04:36,900 --> 00:04:41,030
+That’s a Gaussian fitted to the centre of the
+point spread function.
+
+82
+00:04:41,100 --> 00:04:42,950
+CASA builds the beam twice.
+
+83
+00:04:43,030 --> 00:04:46,160
+Rust transforms it once and uses it twice.
+
+84
+00:04:46,380 --> 00:04:48,000
+Now add the residuals.
+
+85
+00:04:48,040 --> 00:04:52,150
+Together, the two images show how brightness
+changes across the band.
+
+86
+00:04:52,540 --> 00:04:54,310
+What did stacking save?
+
+87
+00:04:54,440 --> 00:04:57,240
+Compare two Rust builds on the same machine.
+
+88
+00:04:57,370 --> 00:04:59,540
+Switching from projection to stacking
+
+89
+00:04:59,550 --> 00:05:02,360
+made the major cycles four times faster.
+
+90
+00:05:02,870 --> 00:05:06,190
+The minor cycles actually took eight seconds
+longer.
+
+91
+00:05:06,330 --> 00:05:09,490
+Even so, the whole imaging call fell from
+over six minutes
+
+92
+00:05:09,500 --> 00:05:11,650
+to just over two.
+
+93
+00:05:12,600 --> 00:05:16,310
+Back to our original clocks, now 800 times
+faster.
+
+94
+00:05:16,320 --> 00:05:18,760
+Each flash marks another major cycle.
+
+95
+00:05:18,860 --> 00:05:21,520
+CASA needed seven. Rust needed six.
+
+96
+00:05:22,900 --> 00:05:26,880
+In CASA, almost an hour went into the minor
+cycles alone.
+
+97
+00:05:28,000 --> 00:05:31,570
+[Left bell] Three hours and 31 minutes, all
+told.
+
+98
+00:05:32,130 --> 00:05:36,300
+That’s a 58-fold difference between these two
+runs.
+
+99
+00:05:40,390 --> 00:05:41,960
+But do the images agree?
+
+100
+00:05:42,630 --> 00:05:44,830
+Their masks match exactly.
+
+101
+00:05:45,020 --> 00:05:48,620
+The restored brightness still differs by more
+than the project’s tolerance.
+
+102
+00:05:49,630 --> 00:05:52,590
+Some differences start with flagging and
+calibration.
+
+103
+00:05:52,630 --> 00:05:55,440
+Others emerge as the cleaning cycles unfold.
+
+104
+00:05:56,220 --> 00:05:58,080
+In an earlier test, the team
+
+105
+00:05:58,090 --> 00:06:00,930
+matched the flags and key calibration tables.
+
+106
+00:06:02,780 --> 00:06:05,810
+The image difference fell from seven per cent
+
+107
+00:06:05,820 --> 00:06:07,970
+to about one and a half per cent.
+
+108
+00:06:08,420 --> 00:06:11,810
+For three major cycles, the two programs
+agreed closely.
+
+109
+00:06:12,090 --> 00:06:15,150
+In cycle four, CLEAN worked in batches
+
+110
+00:06:15,160 --> 00:06:17,230
+of 2,000 iterations.
+
+111
+00:06:17,680 --> 00:06:19,590
+Watch these two sources.
+
+112
+00:06:19,920 --> 00:06:23,760
+The first batch removes source A from both
+images.
+
+113
+00:06:24,080 --> 00:06:26,570
+The next batch finds source B.
+
+114
+00:06:26,860 --> 00:06:29,440
+The Rust code subtracts B alone.
+
+115
+00:06:29,610 --> 00:06:32,300
+CASA counts from the start of the cycle,
+
+116
+00:06:32,310 --> 00:06:34,450
+so it subtracts A again. [Left click]
+
+117
+00:06:34,820 --> 00:06:36,450
+See that dark spot?
+
+118
+00:06:36,580 --> 00:06:40,030
+CLEAN can now chase a source that isn’t
+there.
+
+119
+00:06:40,320 --> 00:06:43,460
+In the actual run, CASA warned of possible
+divergence
+
+120
+00:06:43,470 --> 00:06:45,970
+after 6,000 iterations.
+
+121
+00:06:46,830 --> 00:06:50,660
+The team believes this double subtraction is
+a bug in CASA,
+
+122
+00:06:50,900 --> 00:06:53,640
+and the likely cause of the remaining
+difference.

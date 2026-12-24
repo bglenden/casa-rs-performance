@@ -1,0 +1,140 @@
+1
+00:00:00,130 --> 00:00:04,180
+On a flat grid, the curved sky introduces
+phase errors.
+
+2
+00:00:04,370 --> 00:00:07,330
+CASA corrects for depth, called w,
+
+3
+00:00:07,390 --> 00:00:09,910
+by spreading each sample across the grid.
+
+4
+00:00:10,070 --> 00:00:14,860
+[Clicks] At this depth, one sample touches
+nearly 12,000 cells.
+
+5
+00:00:14,960 --> 00:00:19,830
+Rust touches just 64 cells on each of six
+nearby layers.
+
+6
+00:00:20,260 --> 00:00:21,800
+Why six layers?
+
+7
+00:00:22,000 --> 00:00:26,550
+In 2014, WSClean used a method called
+W-stacking.
+
+8
+00:00:26,900 --> 00:00:29,980
+Each measurement went to the nearest layer.
+
+9
+00:00:30,480 --> 00:00:35,040
+Weighting several layers gives a better
+estimate between them.
+
+10
+00:00:35,390 --> 00:00:37,400
+That’s called W-gridding.
+
+11
+00:00:37,650 --> 00:00:40,320
+Modern WSClean uses it too.
+
+12
+00:00:40,700 --> 00:00:43,230
+So what did the Rust team change?
+
+13
+00:00:43,540 --> 00:00:48,370
+Here, CASA grids the data and runs the
+Fourier transforms on the CPU.
+
+14
+00:00:48,590 --> 00:00:53,470
+The Rust code sends both jobs to the GPU
+through Apple’s Metal.
+
+15
+00:00:53,970 --> 00:00:55,350
+Watch one tile.
+
+16
+00:00:55,450 --> 00:00:59,380
+64 threads update 64 cells in parallel.
+
+17
+00:00:59,510 --> 00:01:03,670
+Each keeps a running total, then writes it to
+the grid.
+
+18
+00:01:04,130 --> 00:01:07,990
+Smaller footprints come at a price. More
+Fourier transforms.
+
+19
+00:01:08,100 --> 00:01:10,570
+CASA transforms one grid per term.
+
+20
+00:01:10,810 --> 00:01:13,640
+Rust groups samples by layer and by tile.
+
+21
+00:01:13,800 --> 00:01:16,430
+The graphics processor transforms each layer,
+
+22
+00:01:16,480 --> 00:01:19,150
+corrects its phase, and adds it to the image.
+
+23
+00:01:19,290 --> 00:01:23,360
+All 34 layers can use the same space, in
+turn.
+
+24
+00:01:24,320 --> 00:01:25,960
+How much does that help?
+
+25
+00:01:26,320 --> 00:01:29,670
+We timed one synthetic layer on the same
+machine.
+
+26
+00:01:29,940 --> 00:01:32,060
+With four CPU threads, FFTW
+
+27
+00:01:32,070 --> 00:01:35,640
+took 84 milliseconds for the transform alone.
+
+28
+00:01:35,910 --> 00:01:39,560
+Add cropping and phase correction, and it’s
+92.
+
+29
+00:01:39,910 --> 00:01:43,080
+The Metal code folds both into the transform,
+
+30
+00:01:43,100 --> 00:01:45,420
+finishing in 44 milliseconds.
+
+31
+00:01:45,950 --> 00:01:49,460
+The results agree to within four parts per
+million.
+
+32
+00:01:49,940 --> 00:01:53,580
+That’s about twice as fast for this one step.

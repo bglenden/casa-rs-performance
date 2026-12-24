@@ -1,0 +1,103 @@
+1
+00:00:00,390 --> 00:00:01,960
+But do the images agree?
+
+2
+00:00:02,630 --> 00:00:04,830
+Their masks match exactly.
+
+3
+00:00:05,020 --> 00:00:08,620
+The restored brightness still differs by more
+than the project’s tolerance.
+
+4
+00:00:09,630 --> 00:00:12,590
+Some differences start with flagging and
+calibration.
+
+5
+00:00:12,630 --> 00:00:15,440
+Others emerge as the cleaning cycles unfold.
+
+6
+00:00:16,220 --> 00:00:18,080
+In an earlier test, the team
+
+7
+00:00:18,090 --> 00:00:20,930
+matched the flags and key calibration tables.
+
+8
+00:00:22,780 --> 00:00:25,810
+The image difference fell from seven per cent
+
+9
+00:00:25,820 --> 00:00:27,970
+to about one and a half per cent.
+
+10
+00:00:28,420 --> 00:00:31,810
+For three major cycles, the two programs
+agreed closely.
+
+11
+00:00:32,090 --> 00:00:35,150
+In cycle four, CLEAN worked in batches
+
+12
+00:00:35,160 --> 00:00:37,230
+of 2,000 iterations.
+
+13
+00:00:37,680 --> 00:00:39,590
+Watch these two sources.
+
+14
+00:00:39,920 --> 00:00:43,760
+The first batch removes source A from both
+images.
+
+15
+00:00:44,080 --> 00:00:46,570
+The next batch finds source B.
+
+16
+00:00:46,860 --> 00:00:49,440
+The Rust code subtracts B alone.
+
+17
+00:00:49,610 --> 00:00:52,300
+CASA counts from the start of the cycle,
+
+18
+00:00:52,310 --> 00:00:54,450
+so it subtracts A again. [Left click]
+
+19
+00:00:54,820 --> 00:00:56,450
+See that dark spot?
+
+20
+00:00:56,580 --> 00:01:00,030
+CLEAN can now chase a source that isn’t
+there.
+
+21
+00:01:00,320 --> 00:01:03,460
+In the actual run, CASA warned of possible
+divergence
+
+22
+00:01:03,470 --> 00:01:05,970
+after 6,000 iterations.
+
+23
+00:01:06,830 --> 00:01:10,660
+The team believes this double subtraction is
+a bug in CASA,
+
+24
+00:01:10,900 --> 00:01:13,640
+and the likely cause of the remaining
+difference.

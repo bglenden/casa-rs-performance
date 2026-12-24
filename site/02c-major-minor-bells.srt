@@ -1,0 +1,25 @@
+1
+00:00:00,080 --> 00:00:03,330
+Listen to the rhythm of the Rust run, 12
+times faster.
+
+2
+00:00:04,540 --> 00:00:06,990
+A click takes us back to the measurements.
+
+3
+00:00:07,070 --> 00:00:09,190
+A bell returns us to the image.
+
+4
+00:00:09,260 --> 00:00:12,020
+The first minor cycle took just 23 steps.
+
+5
+00:00:12,100 --> 00:00:13,870
+The last took 10,000.
+
+6
+00:00:14,130 --> 00:00:18,490
+The long final pass also saves the model for
+the next round of calibration.

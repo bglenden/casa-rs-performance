@@ -1,0 +1,230 @@
+1
+00:00:02,220 --> 00:00:04,270
+Watch what one more flag can do.
+
+2
+00:00:06,760 --> 00:00:08,250
+Start both clocks.
+
+3
+00:00:08,310 --> 00:00:12,260
+Same observation, same 19 calls,
+same computer.
+
+4
+00:00:15,433 --> 00:00:16,370
+[Bell on the right]
+
+5
+00:00:16,410 --> 00:00:17,680
+Rust is done.
+
+6
+00:00:17,740 --> 00:00:20,670
+CASA is still smoothing the data.
+
+7
+00:00:22,540 --> 00:00:26,440
+Twenty-three antennas give us 253 pairs.
+
+8
+00:00:26,500 --> 00:00:28,480
+Each pair is a baseline.
+
+9
+00:00:30,880 --> 00:00:33,320
+Interference can spoil our calibration.
+
+10
+00:00:33,380 --> 00:00:36,040
+But calibration helps us find interference.
+
+11
+00:00:36,100 --> 00:00:37,530
+So we flag twice.
+
+12
+00:00:39,520 --> 00:00:44,070
+First, mask antennas in shadow,
+zeros, and scan starts.
+
+13
+00:00:44,360 --> 00:00:46,370
+Then smooth neighboring channels.
+
+14
+00:00:49,590 --> 00:00:53,180
+TFCrop fits the pattern across frequency,
+
+15
+00:00:53,240 --> 00:00:56,400
+then time, and flags points that stick out.
+
+16
+00:00:58,400 --> 00:01:01,620
+[Click on the right as window 0 finishes]
+
+17
+00:01:03,600 --> 00:01:05,600
+[Click on the right as casa-rs finishes]
+
+18
+00:01:07,790 --> 00:01:09,630
+[Click on the left as CASA finishes]
+
+19
+00:01:10,490 --> 00:01:13,490
+CASA processes one correlation at a time.
+
+20
+00:01:14,320 --> 00:01:18,520
+Rust reads rows in order and
+distributes baselines among workers.
+
+21
+00:01:20,380 --> 00:01:23,980
+For a cubic fit, CASA sets up
+a general solver.
+
+22
+00:01:24,600 --> 00:01:27,960
+Rust fills a four-by-four matrix directly.
+
+23
+00:01:31,360 --> 00:01:33,170
+Even with one worker,
+
+24
+00:01:33,260 --> 00:01:34,990
+Rust is well ahead.
+
+25
+00:01:37,560 --> 00:01:39,270
+Watch the calibrator.
+
+26
+00:01:39,330 --> 00:01:44,340
+These narrow bands give each antenna’s
+phase relative to a reference.
+
+27
+00:01:47,320 --> 00:01:50,410
+That steadies the signal
+for the bandpass solve.
+
+28
+00:01:50,470 --> 00:01:52,500
+Each channel seeds the next.
+
+29
+00:01:53,620 --> 00:01:56,930
+Rust solves independent windows
+side by side.
+
+30
+00:01:59,660 --> 00:02:02,410
+Divide out both antennas’ responses.
+
+31
+00:02:04,220 --> 00:02:06,880
+See how much flatter the spectrum gets?
+
+32
+00:02:08,490 --> 00:02:10,660
+CASA first copies the data.
+
+33
+00:02:11,980 --> 00:02:15,240
+Rust will replace every row,
+so it skips that copy
+
+34
+00:02:15,300 --> 00:02:18,300
+and overlaps reading, correcting
+and writing.
+
+35
+00:02:20,640 --> 00:02:23,450
+RFlag learns thresholds, then applies them.
+
+36
+00:02:24,780 --> 00:02:27,400
+CASA recomputes the spectral statistics.
+
+37
+00:02:28,060 --> 00:02:30,690
+Rust stores four numbers and reuses them.
+
+38
+00:02:33,640 --> 00:02:36,430
+Here, CASA counts individual flags.
+
+39
+00:02:37,040 --> 00:02:41,830
+Rust packs 64 flags into one word
+and counts the set bits.
+
+40
+00:02:42,590 --> 00:02:45,830
+Thirty-two. That’s half the row,
+so flag it all.
+
+41
+00:02:48,400 --> 00:02:49,970
+Look down channel 50.
+
+42
+00:02:51,000 --> 00:02:53,560
+The corrected data differ slightly.
+
+43
+00:02:54,410 --> 00:02:56,120
+One decision changes.
+
+44
+00:02:57,060 --> 00:03:00,680
+Four out of nine stays below half.
+
+45
+00:03:01,150 --> 00:03:02,770
+Five crosses it.
+
+46
+00:03:04,460 --> 00:03:06,780
+After a final manual edit,
+
+47
+00:03:07,660 --> 00:03:12,000
+the flags disagree in just
+three and a half parts per million.
+
+48
+00:03:14,680 --> 00:03:19,250
+Give Rust CASA’s bandpass table,
+and only 24 differences remain.
+
+49
+00:03:20,520 --> 00:03:24,390
+Give it CASA’s corrected data,
+and every flag matches.
+
+50
+00:03:27,400 --> 00:03:30,860
+[Clicks on the left mark completed stages]
+
+51
+00:03:34,903 --> 00:03:35,800
+[Bell on the left]
+
+52
+00:03:35,830 --> 00:03:38,790
+Nearly eight minutes, down to 29 seconds.
+
+53
+00:03:38,850 --> 00:03:40,710
+Sixteen times faster.
+
+54
+00:03:41,460 --> 00:03:45,320
+Most of the savings came
+before calibration even began.
